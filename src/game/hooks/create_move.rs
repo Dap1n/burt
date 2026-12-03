@@ -18,6 +18,7 @@ use crate::{
         math, modules,
         provider::provider,
     },
+    vtable::SEQUENCE_NUMBER,
 };
 
 #[derive(Debug, Clone, PartialEq)]
@@ -66,7 +67,8 @@ fn dispatch_inner(this: *mut c_void, sequence_number: i32, frametime: f32, activ
 }
 
 fn dispatch_p2008(this: *mut c_void, frametime: f32, active: u8) {
-    dispatch_inner(this, 0, frametime, active);
+    let sequence_number = SEQUENCE_NUMBER.load(Ordering::Relaxed);
+    dispatch_inner(this, sequence_number, frametime, active);
 }
 
 fn dispatch_j2009(this: *mut c_void, sequence_number: i32, frametime: f32, active: u8) {

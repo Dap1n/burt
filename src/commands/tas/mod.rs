@@ -415,7 +415,8 @@ pub fn on_create_move(args: &mut CreateMoveArgs) {
         }
     }
 
-    let tick = TICK.fetch_add(1, Ordering::Relaxed);
+    let mut tick = TICK.fetch_add(1, Ordering::Relaxed);
+    let mut repeat = 1;
 
     if tick == 0 {
         LAST_FPS_MAX.store(FPS_MAX.float_or(60.0), Ordering::Relaxed);
@@ -425,12 +426,15 @@ pub fn on_create_move(args: &mut CreateMoveArgs) {
         } else {
             FPS_MAX.set_int(0);
         }
+        let seq = args.sequence_number as u32;
+        repeat = seq;
+        TICK.store(seq, Ordering::Relaxed);
     }
 
     let mut tas_finished = false;
     let mut gave_up = false;
 
-    'tas_block: {
+    for _ in 0..repeat {
         let Some(parsed_tas_read) = PARSED_TAS.read().ok() else {
             return;
         };
@@ -441,8 +445,9 @@ pub fn on_create_move(args: &mut CreateMoveArgs) {
         let Some(intent) = parsed_tas.get_intent(tick, &SKIP, &CURRENT_MOVEMENT, &CURRENT_ANGLES)
         else {
             tas_finished = true;
-            break 'tas_block;
+            break;
         };
+        tick += 1;
 
         let tools_disable = BVAR_TAS_TOOLS_DISABLE.load(Ordering::Relaxed);
 
@@ -464,7 +469,7 @@ pub fn on_create_move(args: &mut CreateMoveArgs) {
             if max_replays != 0 && retry >= max_replays {
                 clog!(err_prefix; "Too many retries. Giving up");
                 gave_up = true;
-                break 'tas_block;
+                break;
             } else {
                 clog!(err_prefix;
                     [Color::WHITE => "Retry "],

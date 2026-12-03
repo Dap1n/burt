@@ -16,6 +16,22 @@ use crate::{
 pub static TIME_PAUSED: AtomicBool = AtomicBool::new(false);
 pub static TIME_ADVANCE_TICKS: AtomicU32 = AtomicU32::new(0);
 
+#[inline]
+fn reset_accumulator() {
+    let accumulator = get_accumulator_addr() as *mut f32;
+    unsafe {
+        *accumulator = 0.0;
+    }
+}
+
+#[inline]
+fn reset_filtered_frametime() {
+    let filtered_frametime = get_filtered_frametime_addr() as *mut f32;
+    unsafe {
+        *filtered_frametime = 0.0;
+    }
+}
+
 fn dispatch(frametime: f32) {
     unsafe {
         HOOK.call(frametime);
@@ -25,10 +41,7 @@ fn dispatch(frametime: f32) {
     let advance = TIME_ADVANCE_TICKS.load(Ordering::Relaxed);
 
     if in_tas && advance == 0 {
-        let accumulator = get_accumulator_addr() as *mut f32;
-        unsafe {
-            *accumulator = 0.0;
-        }
+        reset_accumulator();
     }
 
     let skip_to = BVAR_TAS_SKIP_TO.load(Ordering::Relaxed);
@@ -44,16 +57,9 @@ fn dispatch(frametime: f32) {
     }
 
     if !in_tas {
-        let accumulator = get_accumulator_addr() as *mut f32;
-        unsafe {
-            *accumulator = 0.0;
-        }
+        reset_accumulator();
     }
-
-    let filtered_frametime = get_filtered_frametime_addr() as *mut f32;
-    unsafe {
-        *filtered_frametime = 0.0;
-    }
+    reset_filtered_frametime();
 }
 
 type HostFilterTimeFn = unsafe extern "cdecl" fn(f32);

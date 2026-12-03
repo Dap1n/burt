@@ -2,7 +2,7 @@ use std::sync::atomic::{AtomicBool, AtomicU32, Ordering};
 
 use portable_atomic::AtomicF32;
 
-use crate::{clog, define_bounds};
+use crate::define_bounds;
 use burt_command::burt_command;
 
 pub static BVAR_TAS_CHECK_DISABLE: AtomicBool = AtomicBool::new(false);
@@ -45,13 +45,7 @@ pub fn bvar_tas_interpolate(interpolate: bool) {
 /// `0` disables pausing.
 #[burt_command(var = BVAR_TAS_PAUSE_AT)]
 pub fn bvar_tas_pause_at(tick: u32) {
-    if tick != 0 && tick <= 12 {
-        clog!(err_prefix;
-            "Values in range 1-12 makes the game freeze, so you can't set them"
-        );
-    } else {
-        BVAR_TAS_PAUSE_AT.store(tick, Ordering::Relaxed);
-    }
+    BVAR_TAS_PAUSE_AT.store(tick, Ordering::Relaxed);
 }
 
 /// The rate at which to play back TAS scripts.

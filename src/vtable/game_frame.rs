@@ -8,6 +8,7 @@ use crate::{
     vtable::level_init::IN_LOAD,
 };
 
+pub static SEQUENCE_NUMBER: AtomicI32 = AtomicI32::new(0);
 static SKIP_COUNTDOWN: AtomicI32 = AtomicI32::new(0);
 
 fn tick_cutscene_skip() {
@@ -31,6 +32,7 @@ fn tick_cutscene_skip() {
 }
 
 pub fn game_frame() {
+    SEQUENCE_NUMBER.fetch_add(1, Ordering::Relaxed);
     tick_cutscene_skip();
 
     if !IN_LOAD.swap(false, Ordering::Relaxed) || !state::is_recording() {

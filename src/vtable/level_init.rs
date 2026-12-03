@@ -19,6 +19,7 @@ use crate::{
         },
         provider::provider,
     },
+    vtable::SEQUENCE_NUMBER,
 };
 
 pub static IN_LOAD: AtomicBool = AtomicBool::new(false);
@@ -65,6 +66,7 @@ fn manage_tas() {
 }
 
 pub fn level_init(map_name: &str) {
+    SEQUENCE_NUMBER.store(0, Ordering::Relaxed);
     *rec::CURRENT_MAP.write().unwrap() = map_name.to_string();
     IN_LOAD.store(true, Ordering::Relaxed);
     if state::in_speedrun() && map_name == provider().last_map() {
