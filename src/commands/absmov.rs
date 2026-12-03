@@ -56,7 +56,7 @@ pub fn disable_absmov() {
 /// the player is looking.
 ///
 /// `angle:` degrees in world space (0 = +X, 90 = +Y, 180 = -X, 270 = -Y)
-/// `strength:` value in range 0.0..1.0 that maximum player's speed 175 gets multiplied by.
+/// `strength:` value in range 0.0..1.0 that maximum player's speed gets multiplied by.
 ///   By default it's 1.0
 /// `enabled:` whether to enable absmov tool. By default guesses the intention automatically
 #[burt_command(cheat)]
