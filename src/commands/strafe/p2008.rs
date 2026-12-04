@@ -207,8 +207,8 @@ fn on_create_move(_: &mut CreateMoveArgs) {
     PLAN_FORWARD.store(forward, Ordering::Relaxed);
 }
 
-fn on_process_cmd(args: &mut ProcessCmdArgs) {
-    if !enabled() || args.cmd.is_null() {
+fn on_process_cmd(_: &mut ProcessCmdArgs) {
+    if !enabled() {
         return;
     }
     let Some(velocity) = player::velocity() else {

@@ -253,23 +253,6 @@ impl OffsetsProvider for Project2008 {
         0x30
     }
 
-    // --- CUserCmd Offsets ---
-    fn cusercmd_sequence_number_off(&self) -> usize {
-        0x04
-    }
-    fn cusercmd_pitch_off(&self) -> usize {
-        0x0C
-    }
-    fn cusercmd_yaw_off(&self) -> usize {
-        0x10
-    }
-    fn cusercmd_forward_off(&self) -> usize {
-        0x18
-    }
-    fn cusercmd_side_off(&self) -> usize {
-        0x1C
-    }
-
     // --- CProp_Portal Offsets ---
     fn portal_origin_x(&self) -> usize {
         0x1C

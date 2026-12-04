@@ -21,23 +21,34 @@ use crate::{
     },
 };
 
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct CUserCmd {
+    _pad1: [u8; 4],
+    pub sequence_number: i32,
+    _pad2: [u8; 4],
+    pub view_angles: [f32; 3],
+    pub forward_move: f32,
+    pub side_move: f32,
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct ProcessCmdArgs {
     pub this: *mut c_void,
-    pub cmd: *mut u8,
+    pub cmd: CUserCmd,
 }
 
 define_subscriptions!(ProcessCmdArgs);
 
 pub static SCHEDULED_MOVEMENT: AtomicU64 = AtomicU64::new(0);
 
-fn dispatch(this: *mut c_void, cmd: *mut u8) {
-    cache_body_angles(cmd as *const u8);
+fn dispatch(this: *mut c_void, cmd: *mut CUserCmd) {
+    let cmd = unsafe { &mut *cmd };
+    cache_body_angles(cmd);
 
-    let mut args = ProcessCmdArgs { this, cmd };
-    let seq = unsafe { *(args.cmd.add(provider().cusercmd_sequence_number_off()) as *const i32) };
+    let mut args = ProcessCmdArgs { this, cmd: *cmd };
 
-    if seq != 0 && is_simulating() && !this.is_null() {
+    if cmd.sequence_number != 0 && is_simulating() && !this.is_null() {
         SCHEDULED_MOVEMENT.store(0, Ordering::Relaxed);
         let tas_running = tas::SESSION_COUNTER.load(Ordering::Relaxed) == 1;
         if tas_running {
@@ -53,10 +64,8 @@ fn dispatch(this: *mut c_void, cmd: *mut u8) {
         }
         process_movement(&mut movement);
         if !movement.is_zero() {
-            unsafe {
-                *(args.cmd.add(provider().cusercmd_side_off()) as *mut f32) = movement.x;
-                *(args.cmd.add(provider().cusercmd_forward_off()) as *mut f32) = movement.y;
-            }
+            cmd.side_move = movement.x;
+            cmd.forward_move = movement.y;
         }
     }
 
@@ -65,10 +74,10 @@ fn dispatch(this: *mut c_void, cmd: *mut u8) {
     }
 }
 
-pub type ProcessCmdFn = unsafe extern "thiscall" fn(*mut c_void, *mut u8);
+pub type ProcessCmdFn = unsafe extern "thiscall" fn(*mut c_void, *mut CUserCmd);
 
 static_detour! {
-    static HOOK: unsafe extern "thiscall" fn(*mut c_void, *mut u8);
+    static HOOK: unsafe extern "thiscall" fn(*mut c_void, *mut CUserCmd);
 }
 
 pub(super) unsafe fn install() -> Result<(), detour::Error> {
@@ -94,13 +103,11 @@ pub(super) unsafe fn uninstall() -> Result<(), detour::Error> {
 static CACHED_BODY_PITCH: AtomicF32 = AtomicF32::new(0.0);
 static CACHED_BODY_YAW: AtomicF32 = AtomicF32::new(0.0);
 
-fn cache_body_angles(cmd: *const u8) {
-    unsafe {
-        let pitch = *(cmd.add(provider().cusercmd_pitch_off()) as *const f32);
-        let yaw = *(cmd.add(provider().cusercmd_yaw_off()) as *const f32);
-        CACHED_BODY_PITCH.store(pitch, Ordering::Relaxed);
-        CACHED_BODY_YAW.store(yaw, Ordering::Relaxed);
-    }
+fn cache_body_angles(cmd: &CUserCmd) {
+    let pitch = cmd.view_angles[0];
+    let yaw = cmd.view_angles[1];
+    CACHED_BODY_PITCH.store(pitch, Ordering::Relaxed);
+    CACHED_BODY_YAW.store(yaw, Ordering::Relaxed);
 }
 
 pub fn write_body_angles(pitch: f32, yaw: f32) {

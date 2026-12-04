@@ -4,12 +4,9 @@ use portable_atomic::AtomicF32;
 
 use crate::{
     clog, define_bounds,
-    game::{
-        hooks::{
-            Subscriber,
-            process_cmd::{self, ProcessCmdArgs, schedule_movement},
-        },
-        provider::provider,
+    game::hooks::{
+        Subscriber,
+        process_cmd::{self, ProcessCmdArgs, schedule_movement},
     },
     structs::Color,
 };
@@ -20,17 +17,14 @@ static ABSMOV_ANGLE: AtomicF32 = AtomicF32::new(0.0);
 static ABSMOV_STRENGTH: AtomicF32 = AtomicF32::new(1.0);
 
 fn on_process_cmd(args: &mut ProcessCmdArgs) {
-    if !ABSMOV_ACTIVE.load(Ordering::Relaxed) || args.cmd.is_null() {
+    if !ABSMOV_ACTIVE.load(Ordering::Relaxed) {
         return;
     }
 
     let world_angle = ABSMOV_ANGLE.load(Ordering::Relaxed).to_radians();
     let strength = ABSMOV_STRENGTH.load(Ordering::Relaxed);
 
-    let cmd_yaw =
-        unsafe { *(args.cmd.add(provider().cusercmd_yaw_off()) as *const f32) }.to_radians();
-
-    let rel = world_angle - cmd_yaw;
+    let rel = world_angle - args.cmd.view_angles[1].to_radians();
     let local_forward = rel.cos();
     let local_side = -rel.sin();
 

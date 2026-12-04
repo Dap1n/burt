@@ -107,8 +107,8 @@ fn on_create_move(_: &mut CreateMoveArgs) {
     }
 }
 
-fn on_process_cmd(args: &mut ProcessCmdArgs) {
-    if !state::enabled() || args.cmd.is_null() {
+fn on_process_cmd(_: &mut ProcessCmdArgs) {
+    if !state::enabled() {
         return;
     }
     let params = load_params();

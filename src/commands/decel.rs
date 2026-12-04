@@ -26,8 +26,8 @@ use burt_command::burt_command;
 static DECEL_ACTIVE: AtomicBool = AtomicBool::new(false);
 static TARGET_SPEED: AtomicF32 = AtomicF32::new(0.0);
 
-fn on_process_cmd(args: &mut ProcessCmdArgs) {
-    if !DECEL_ACTIVE.load(Ordering::Relaxed) || args.cmd.is_null() {
+fn on_process_cmd(_: &mut ProcessCmdArgs) {
+    if !DECEL_ACTIVE.load(Ordering::Relaxed) {
         return;
     }
 

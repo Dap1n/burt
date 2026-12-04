@@ -79,13 +79,6 @@ pub trait OffsetsProvider: Send + Sync {
     fn convar_float_value_off(&self) -> usize;
     fn convar_int_value_off(&self) -> usize;
 
-    // --- CUserCmd Offsets ---
-    fn cusercmd_sequence_number_off(&self) -> usize;
-    fn cusercmd_pitch_off(&self) -> usize;
-    fn cusercmd_yaw_off(&self) -> usize;
-    fn cusercmd_forward_off(&self) -> usize;
-    fn cusercmd_side_off(&self) -> usize;
-
     // --- CProp_Portal Offsets ---
     fn portal_origin_x(&self) -> usize;
     fn portal_origin_y(&self) -> usize;
